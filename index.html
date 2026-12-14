@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>adez bot pairing</title>
+<style>
+:root{color-scheme:light;--bg:#eef0fb;--ink:#191c4a;--box:#fff;--go:#ffb000}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#14163a;--ink:#eef0fb;--box:#23265c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif;padding:40px 20px}
+main{max-width:420px;margin:auto}
+h1{font-size:44px;margin:0 0 8px}
+input,button{width:100%;font:inherit;padding:14px;border-radius:10px;border:2px solid var(--ink);margin-top:12px}
+input{background:var(--box);color:var(--ink)}
+button{background:var(--go);color:#191c4a;font-weight:700}
+#code{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:24px 0}
+#code b{background:var(--box);text-align:center;padding:12px 0;border-radius:6px;font-size:24px}
+</style></head><body><main>
+<h1>𝐚𝐝𝐞𝐳 𝐛𝐨𝐭</h1>
+<p>Link your WhatsApp to get your session ID.</p>
+<label for="phone">WhatsApp number with country code</label>
+<input id="phone" inputmode="tel" placeholder="2547XXXXXXXX">
+<button id="go">Get pairing code</button>
+<div id="code" aria-label="Pairing code"></div>
+<p id="status" role="status"></p>
+<ol><li>Open WhatsApp, then Linked devices.</li><li>Tap Link a device, then Link with phone number instead.</li><li>Type the code. Your session ID arrives in your own chat.</li></ol>
+</main><script>
+const $=id=>document.getElementById(id);
+$('go').onclick=async()=>{
+  $('go').disabled=true;$('code').textContent='';$('status').textContent='Getting your code…';
+  try{
+    const r=await fetch('/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:$('phone').value})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error);
+    for(const c of d.code){const b=document.createElement('b');b.textContent=c;$('code').append(b)}
+    $('status').textContent='Enter this code in WhatsApp now.';
+  }catch(e){$('status').textContent=e.message}
+  $('go').disabled=false;
+};
+</script></body></html>

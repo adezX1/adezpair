@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>adez bot pairing</title>
+<title>ADEZ XMD pairing</title>
 <style>
 :root{color-scheme:light;--bg:#eef0fb;--ink:#191c4a;--box:#fff;--go:#ffb000}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#14163a;--ink:#eef0fb;--box:#23265c}}
@@ -14,25 +14,33 @@ input{background:var(--box);color:var(--ink)}
 button{background:var(--go);color:#191c4a;font-weight:700}
 #code{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:24px 0}
 #code b{background:var(--box);text-align:center;padding:12px 0;border-radius:6px;font-size:24px}
+#copy{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px}
+#copy[hidden]{display:none}
 </style></head><body><main>
-<h1>𝐚𝐝𝐞𝐳 𝐛𝐨𝐭</h1>
+<h1>𝐀𝐃𝐄𝐙 𝐗𝐌𝐃©</h1>
 <p>Link your WhatsApp to get your session ID.</p>
 <label for="phone">WhatsApp number with country code</label>
 <input id="phone" inputmode="tel" placeholder="2547XXXXXXXX">
 <button id="go">Get pairing code</button>
 <div id="code" aria-label="Pairing code"></div>
+<button id="copy" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>Copy code</span></button>
 <p id="status" role="status"></p>
 <ol><li>Open WhatsApp, then Linked devices.</li><li>Tap Link a device, then Link with phone number instead.</li><li>Type the code. Your session ID arrives in your own chat.</li></ol>
 </main><script>
 const $=id=>document.getElementById(id);
 $('go').onclick=async()=>{
-  $('go').disabled=true;$('code').textContent='';$('status').textContent='Getting your code…';
+  $('go').disabled=true;$('copy').hidden=true;$('code').textContent='';$('status').textContent='Getting your code…';
   try{
     const r=await fetch('/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:$('phone').value})});
     const d=await r.json();
     if(!r.ok)throw new Error(d.error);
     for(const c of d.code){const b=document.createElement('b');b.textContent=c;$('code').append(b)}
     $('status').textContent='Enter this code in WhatsApp now.';
+    const label=$('copy').querySelector('span');label.textContent='Copy code';$('copy').hidden=false;
+    $('copy').onclick=async()=>{
+      try{await navigator.clipboard.writeText(d.code);label.textContent='Copied ✓'}
+      catch{label.textContent='Press and hold the code to copy'}
+    };
   }catch(e){$('status').textContent=e.message}
   $('go').disabled=false;
 };

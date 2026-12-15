@@ -72,4 +72,21 @@ app.post('/pair', async (req, res) => {
   } catch (e) { console.error(e.message); fail(); }
 });
 
+app.get('/health', (_, res) => res.json({ status: 'ok' }));
+
+// Keep alive: ping our public URL every 5 minutes, retry after 1 minute if it fails
+const URL_BASE = (process.env.APP_URL || '').replace(/\/+$/, '');
+async function keepAlive() {
+  let wait = 5 * 60 * 1000;
+  try {
+    const r = await fetch(`${URL_BASE}/health`, { signal: AbortSignal.timeout(15000) });
+    if (!r.ok) throw new Error(`status ${r.status}`);
+  } catch (e) {
+    console.error('Keep alive failed:', e.message);
+    wait = 60 * 1000;
+  }
+  setTimeout(keepAlive, wait);
+}
+if (URL_BASE) setTimeout(keepAlive, 30000);
+
 app.listen(process.env.PORT || 3000, () => console.log('Pair site running'));
